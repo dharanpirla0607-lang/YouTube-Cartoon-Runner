@@ -1,0 +1,42 @@
+/* YouTube Cartoon Runner - Player Overlay Styles */
+
+#ytcr-runner-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 59;
+  will-change: transform;
+  transition: opacity 0.18s ease;
+}
+
+#ytcr-runner-wrapper.ytcr-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ytcr-character-sprite {
+  display: block;
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center bottom;
+  transition: transform 0.12s ease-out;
+}
+
+.ytcr-character-sprite.ytcr-smooth {
+  image-rendering: auto;
+}
+
+.ytcr-character-sprite.ytcr-shadow {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+
+.ytcr-character-sprite.ytcr-facing-left {
+  transform: scaleX(-1);
+}

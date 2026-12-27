@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Cartoon Runner</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header glass">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="Logo" class="brand-logo" />
+        <div class="brand-text">
+          <h1>YouTube Cartoon Runner</h1>
+          <span class="brand-sub" id="char-count-badge">48 Pixel Companions</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable extension">
+        <input type="checkbox" id="toggle-enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <!-- Selected Character Showcase -->
+    <section class="hero-card glass">
+      <div class="hero-preview-box">
+        <img id="hero-preview-img" src="" alt="Selected character" class="hero-sprite" />
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill"></div>
+          <div class="mini-progress-dot"></div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <div class="hero-top-row">
+          <span class="category-pill" id="hero-category">Original</span>
+          <div class="preview-state-pills" role="group" aria-label="Preview animation">
+            <button type="button" class="state-pill active" data-state="run">Run</button>
+            <button type="button" class="state-pill" data-state="idle">Idle</button>
+            <button type="button" class="state-pill" data-state="celebrate">Win</button>
+          </div>
+        </div>
+        <h2 id="hero-name">Pixel Knight</h2>
+        <p id="hero-desc">Armored hero with red plume and silver blade.</p>
+        <div class="hero-actions">
+          <button type="button" id="hero-select-btn" class="btn-primary">
+            <span id="hero-select-label">Selected</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs -->
+    <nav class="main-tabs">
+      <button type="button" class="main-tab active" data-tab="gallery">Characters</button>
+      <button type="button" class="main-tab" data-tab="custom">+ Custom</button>
+      <button type="button" class="main-tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Gallery View -->
+    <main id="tab-gallery" class="tab-panel active">
+      <div class="search-row">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search characters by name..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="category-bar" id="category-bar">
+        <button type="button" class="cat-chip active" data-category="All">All</button>
+        <button type="button" class="cat-chip" data-category="Super">Super</button>
+        <button type="button" class="cat-chip" data-category="Cartoon">Cartoon</button>
+        <button type="button" class="cat-chip" data-category="Anime">Anime</button>
+        <button type="button" class="cat-chip" data-category="Gaming">Gaming</button>
+        <button type="button" class="cat-chip" data-category="Original">Original</button>
+        <button type="button" class="cat-chip" data-category="Custom">Custom</button>
+      </div>
+
+      <div class="character-grid" id="character-grid"></div>
+      <div class="empty-state hidden" id="empty-state">
+        No characters match your search.
+      </div>
+    </main>
+
+    <!-- Custom Character Creator View -->
+    <main id="tab-custom" class="tab-panel">
+      <div class="settings-list">
+        <form id="custom-char-form" class="setting-card glass custom-form">
+          <div class="setting-header">Add Custom Character</div>
+          <p class="form-hint">Upload your own GIF, PNG, WebP, or JPG sprite (max 2 MB per file). Saved locally in your browser.</p>
+
+          <div class="form-field">
+            <label for="custom-name">Character Name *</label>
+            <input type="text" id="custom-name" maxlength="32" placeholder="e.g. My Hero" required />
+          </div>
+
+          <div class="form-field">
+            <label for="custom-desc">Description</label>
+            <input type="text" id="custom-desc" maxlength="80" placeholder="Short description (optional)" />
+          </div>
+
+          <div class="form-field">
+            <label for="custom-run-file">Running Sprite / GIF *</label>
+            <div class="file-upload-row">
+              <input type="file" id="custom-run-file" accept="image/gif,image/png,image/webp,image/jpeg" required />
+              <img id="custom-run-preview" class="upload-preview hidden" alt="Running preview" />
+            </div>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-field">
+              <label for="custom-idle-file">Idle Sprite (optional)</label>
+              <input type="file" id="custom-idle-file" accept="image/gif,image/png,image/webp,image/jpeg" />
+            </div>
+            <div class="form-field">
+              <label for="custom-win-file">Win Sprite (optional)</label>
+              <input type="file" id="custom-win-file" accept="image/gif,image/png,image/webp,image/jpeg" />
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <span>Pixelated Rendering</span>
+            <label class="switch small">
+              <input type="checkbox" id="custom-pixelated" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="custom-error" class="form-error hidden"></div>
+
+          <button type="submit" class="btn-primary btn-full">Save &amp; Select Character</button>
+        </form>
+
+        <div class="setting-card glass">
+          <div class="setting-header">Your Custom Characters</div>
+          <div id="custom-list" class="custom-list"></div>
+          <div id="custom-empty" class="empty-state-compact">No custom characters added yet.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings View -->
+    <main id="tab-settings" class="tab-panel">
+      <div class="settings-list">
+        <!-- Size -->
+        <div class="setting-card glass">
+          <div class="setting-header">
+            <span>Character Size</span>
+          </div>
+          <div class="segmented-control" id="size-control">
+            <button type="button" class="seg-btn" data-size="small">Small</button>
+            <button type="button" class="seg-btn active" data-size="medium">Medium</button>
+            <button type="button" class="seg-btn" data-size="large">Large</button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="setting-card glass">
+          <div class="setting-row">
+            <label for="speed-range">Running Speed</label>
+            <span class="value-badge" id="speed-value">1.0x</span>
+          </div>
+          <input type="range" id="speed-range" min="0.5" max="2.0" step="0.1" value="1.0" />
+
+          <div class="setting-row">
+            <label for="scale-range">Animation Scale</label>
+            <span class="value-badge" id="scale-value">1.0x</span>
+          </div>
+          <input type="range" id="scale-range" min="0.7" max="1.5" step="0.05" value="1.0" />
+
+          <div class="setting-row">
+            <label for="voffset-range">Vertical Position</label>
+            <span class="value-badge" id="voffset-value">0px</span>
+          </div>
+          <input type="range" id="voffset-range" min="-24" max="24" step="1" value="0" />
+
+          <div class="setting-row">
+            <label for="hoffset-range">Horizontal Offset</label>
+            <span class="value-badge" id="hoffset-value">0px</span>
+          </div>
+          <input type="range" id="hoffset-range" min="-40" max="40" step="1" value="0" />
+        </div>
+
+        <!-- Toggles -->
+        <div class="setting-card glass toggles-card">
+          <div class="toggle-item">
+            <span>Hide with Player Controls</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-hide-controls" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>Show in Fullscreen</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-fullscreen" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>Show in Theater Mode</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-theater" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>Show During Ads</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-ads" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>Character Drop Shadow</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-shadow" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>Celebration on Video End</span>
+            <label class="switch small">
+              <input type="checkbox" id="toggle-celebration" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" id="reset-btn" class="btn-danger">Reset Settings to Default</button>
+      </div>
+    </main>
+
+    <div id="toast" class="toast hidden">Settings saved</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
